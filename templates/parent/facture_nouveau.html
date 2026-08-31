@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Nouvel objectif de facture{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card card-hover">
+      <div class="card-header card-header-asdd"><i class="bi bi-receipt me-2"></i>Nouvel objectif de facture</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Prestataire</label>
+            <select class="form-select" name="prestataire_id" required>
+              <option value="" disabled selected>Sélectionnez un prestataire</option>
+              {% for p in prestataires %}
+              <option value="{{ p.id }}">{{ p.nom }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Montant estimé (FCFA)</label>
+            <input type="number" min="1" class="form-control" name="montant_estime" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date d'échéance</label>
+            <input type="date" class="form-control" name="date_echeance" required>
+          </div>
+          <button type="submit" class="btn btn-outline-secondary w-100">Créer l'objectif</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

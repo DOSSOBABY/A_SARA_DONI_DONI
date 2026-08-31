@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Détail de l'objectif{% endblock %}
+{% block content %}
+{% set o = objectif %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card mb-3">
+      <div class="card-header card-header-asdd d-flex justify-content-between align-items-center">
+        <span>
+          {% if o.type == 'ecoli_wari' and o.classe %}ECOLI WARI — {{ o.classe.nom }} ({{ o.ecole.nom }})
+          {% elif o.type == 'achat' and o.produit %}Achat — {{ o.produit.nom }}
+          {% elif o.prestataire %}Facture — {{ o.prestataire.nom }}
+          {% else %}Objectif{% endif %}
+        </span>
+        <span class="badge badge-statut-{{ o.statut }}">{{ o.statut }}</span>
+      </div>
+      <div class="card-body">
+        {% if o.type == 'achat' and o.produit %}
+        <div class="d-flex gap-3 align-items-center mb-3 pb-3 border-bottom flex-wrap">
+          {% if o.produit.image_principale %}
+          <img src="{{ url_for('static', filename=o.produit.image_principale.chemin) }}" class="rounded" style="width:90px;height:90px;object-fit:cover;">
+          {% else %}
+          <div class="rounded bg-light d-flex align-items-center justify-content-center" style="width:90px;height:90px;">
+            <i class="bi bi-image fs-3 text-muted"></i>
+          </div>
+          {% endif %}
+          <div>
+            <div class="fw-semibold">{{ o.produit.nom }}</div>
+            <div class="text-muted small">{{ o.produit.description or "Aucune description." }}</div>
+            <div class="text-muted small"><i class="bi bi-shop me-1"></i>{{ o.produit.vendeur.nom_commerce }}</div>
+          </div>
+        </div>
+        {% endif %}
+        <div class="d-flex align-items-center gap-4 mb-3 flex-wrap">
+          <div class="jauge" style="--pct:{{ o.progression_pct }}">
+            <span class="jauge-val">{{ o.progression_pct }}%</span>
+          </div>
+          <div>
+            <div class="fs-5 fw-semibold">{{ o.montant_actuel }} / {{ o.montant_total }} FCFA</div>
+            <div class="text-muted small">Solde restant à épargner : {{ o.solde_restant }} FCFA</div>
+          </div>
+        </div>
+        <table class="table table-sm">
+          <tr><th>Échéance</th><td>{{ o.date_echeance }}</td></tr>
+          <tr><th>Jours restants</th><td>{{ o.jours_restants }}</td></tr>
+          <tr><th>Montant quotidien recommandé</th><td>{{ montant_jour }} FCFA</td></tr>
+          <tr><th>Solde restant à épargner</th><td>{{ o.solde_restant }} FCFA</td></tr>
+        </table>
+
+        {% if o.statut == 'actif' %}
+        <div class="d-flex gap-2">
+          <form method="POST" action="{{ url_for('parent.objectif_prelever', objectif_id=o.id) }}">
+            <button class="btn btn-asdd-vert"><i class="bi bi-cash-coin me-1"></i>Simuler le prélèvement du jour</button>
+          </form>
+          <form method="POST" action="{{ url_for('parent.objectif_abandonner', objectif_id=o.id) }}"
+                onsubmit="return confirm('Abandonner cet objectif ? Des frais de 5% seront retenus.');">
+            <button class="btn btn-outline-danger">Abandonner l'objectif</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header card-header-asdd">Historique des transactions</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Date</th><th>Type</th><th>Montant</th><th>Statut</th><th>Référence</th></tr></thead>
+          <tbody>
+          {% for t in o.transactions %}
+            <tr>
+              <td>{{ t.date.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>{{ t.type }}</td>
+              <td>{{ t.montant }} FCFA</td>
+              <td><span class="badge {{ 'text-bg-success' if t.statut=='succes' else 'text-bg-danger' }}">{{ t.statut }}</span></td>
+              <td><code>{{ t.reference }}</code></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-muted text-center py-3">Aucune transaction pour le moment.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

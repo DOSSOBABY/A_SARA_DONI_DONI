@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Nouvel objectif ECOLI WARI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card card-hover">
+      <div class="card-header card-header-asdd"><i class="bi bi-mortarboard-fill me-2"></i>Nouvel objectif ECOLI WARI</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">École</label>
+            <select class="form-select" name="ecole_id" id="ecole_id" required>
+              <option value="" disabled selected>Sélectionnez une école</option>
+              {% for e in ecoles %}
+              <option value="{{ e.id }}">{{ e.nom }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Classe</label>
+            <select class="form-select" name="classe_id" id="classe_id" required>
+              <option value="" disabled selected>Sélectionnez d'abord une école</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date de rentrée (échéance)</label>
+            <input type="date" class="form-control" name="date_echeance" required>
+          </div>
+          <div class="alert alert-light border small">
+            Le montant quotidien à épargner sera calculé automatiquement :
+            <code>(Frais annuels − Solde) / Jours restants</code>
+          </div>
+          <button type="submit" class="btn btn-asdd-vert w-100">Créer l'objectif</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('ecole_id').addEventListener('change', async function() {
+  const res = await fetch('/parent/api/classes/' + this.value);
+  const classes = await res.json();
+  const select = document.getElementById('classe_id');
+  select.innerHTML = '';
+  classes.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.nom + ' — ' + c.frais_annuels + ' FCFA';
+    select.appendChild(opt);
+  });
+});
+</script>
+{% endblock %}

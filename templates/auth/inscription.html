@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Inscription — A Sara Doni Doni{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card card-hover">
+      <div class="card-header card-header-asdd">Créer un compte</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Type de compte</label>
+            <select class="form-select" name="role" id="role" required>
+              <option value="parent">Parent</option>
+              <option value="client">Client</option>
+              <option value="vendeur">Vendeur</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" id="label-nom">Nom complet</label>
+            <input type="text" class="form-control" name="nom" required>
+          </div>
+          <div class="mb-3" id="champ-categorie" style="display:none;">
+            <label class="form-label">Catégorie de commerce</label>
+            <input type="text" class="form-control" name="categorie" placeholder="Ex. Électroménager">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Téléphone</label>
+            <input type="text" class="form-control" name="telephone" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" class="form-control" name="mot_de_passe" required>
+          </div>
+          <button type="submit" class="btn btn-asdd-vert w-100">S'inscrire</button>
+        </form>
+        <p class="text-center mt-3 mb-0">Déjà un compte ?
+          <a href="{{ url_for('auth.connexion') }}">Se connecter</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('role').addEventListener('change', function() {
+  const isVendeur = this.value === 'vendeur';
+  document.getElementById('champ-categorie').style.display = isVendeur ? 'block' : 'none';
+  document.getElementById('label-nom').textContent = isVendeur ? 'Nom du commerce' : 'Nom complet';
+});
+</script>
+{% endblock %}

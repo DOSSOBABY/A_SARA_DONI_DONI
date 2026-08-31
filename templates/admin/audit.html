@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Journal d'audit{% endblock %}
+{% block content %}
+<h2 class="mb-1"><i class="bi bi-journal-text me-2" style="color:var(--asdd-vert)"></i>Journal d'audit</h2>
+<p class="text-muted mb-4">Traçabilité complète des opérations sensibles (RG-05) — 200 dernières entrées.</p>
+
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <select name="action" class="form-select" onchange="this.form.submit()">
+      <option value="">Toutes les actions</option>
+      {% for a in actions_disponibles %}
+      <option value="{{ a }}" {% if action_filtre == a %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <input type="text" name="acteur" class="form-control" placeholder="Filtrer par acteur (téléphone, code...)" value="{{ acteur_filtre }}">
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-asdd-vert w-100">Filtrer</button>
+  </div>
+  {% if action_filtre or acteur_filtre %}
+  <div class="col-md-2">
+    <a href="{{ url_for('admin.audit') }}" class="btn btn-outline-secondary w-100">Réinitialiser</a>
+  </div>
+  {% endif %}
+</form>
+
+<div class="table-responsive">
+  <table class="table table-sm bg-white align-middle">
+    <thead><tr><th>Horodatage</th><th>Acteur</th><th>Action</th><th>Objet</th><th>Résultat</th></tr></thead>
+    <tbody>
+    {% for log in logs %}
+      <tr>
+        <td class="text-nowrap">{{ log.horodatage.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+        <td>{{ log.acteur }}</td>
+        <td><code>{{ log.action }}</code></td>
+        <td>{{ log.objet }}</td>
+        <td>
+          {% if log.resultat == 'succes' %}<span class="badge text-bg-success">succès</span>
+          {% elif log.resultat == 'echec' %}<span class="badge text-bg-danger">échec</span>
+          {% else %}<span class="badge text-bg-secondary">{{ log.resultat }}</span>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-muted text-center py-4">Aucune entrée pour ce filtre.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

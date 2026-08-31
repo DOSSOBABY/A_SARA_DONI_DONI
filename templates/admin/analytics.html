@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Aide à la décision{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-1">
+  <div>
+    <h2 class="mb-1"><i class="bi bi-graph-up-arrow me-2" style="color:var(--asdd-vert)"></i>Analytics</h2>
+    <p class="text-muted mb-0">Vue d'ensemble des usages — pour orienter les décisions produit et commerciales.</p>
+  </div>
+  <div class="dropdown">
+    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+      <i class="bi bi-download me-1"></i>Exporter (CSV)
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><a class="dropdown-item" href="{{ url_for('admin.export_objectifs', periode=periode_active) }}">Objectifs</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('admin.export_transactions', periode=periode_active) }}">Transactions</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('admin.export_rechargements', periode=periode_active) }}">Rechargements</a></li>
+    </ul>
+  </div>
+</div>
+
+<div class="btn-group mb-4" role="group">
+  {% for code, (label, jours) in periodes.items() %}
+  <a href="{{ url_for('admin.analytics', periode=code) }}"
+     class="btn btn-sm {{ 'btn-asdd-vert' if periode_active == code else 'btn-outline-secondary' }}">
+    {{ label }}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-hover" style="border-left:4px solid var(--asdd-vert);"><div class="card-body">
+      <div class="text-muted small">Taux de réussite des objectifs</div>
+      <div class="fs-3 fw-bold" style="color:var(--asdd-vert)">{{ taux_reussite }}%</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-hover" style="border-left:4px solid #dc3545;"><div class="card-body">
+      <div class="text-muted small">Taux d'abandon</div>
+      <div class="fs-3 fw-bold text-danger">{{ taux_abandon }}%</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-hover" style="border-left:4px solid var(--asdd-orange);"><div class="card-body">
+      <div class="text-muted small">Échec de rechargement</div>
+      <div class="fs-3 fw-bold" style="color:var(--asdd-orange)">{{ taux_echec_recharge }}%</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-hover" style="border-left:4px solid var(--asdd-bleu-nuit);"><div class="card-body">
+      <div class="text-muted small">Montant moyen par objectif</div>
+      <div class="fs-3 fw-bold" style="color:var(--asdd-bleu-nuit)">{{ "{:,}".format(montant_moyen_objectif).replace(",", " ") }} F</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card card-hover h-100">
+      <div class="card-header card-header-asdd">Produit le plus utilisé (types d'objectifs)</div>
+      <div class="card-body">
+        <canvas id="chart-types" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-hover h-100">
+      <div class="card-header card-header-asdd">Opérateur mobile money le plus utilisé</div>
+      <div class="card-body">
+        <canvas id="chart-operateurs" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card card-hover h-100">
+      <div class="card-header card-header-asdd">Top écoles (volume épargné)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>École</th><th>Élèves</th><th>Volume</th></tr></thead>
+          <tbody>
+          {% for e in top_ecoles %}
+            <tr><td>{{ e.nom }}</td><td>{{ e.nb_eleves }}</td><td>{{ "{:,}".format(e.volume).replace(",", " ") }} F</td></tr>
+          {% else %}
+            <tr><td colspan="3" class="text-muted text-center py-3">Aucune donnée.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-hover h-100">
+      <div class="card-header card-header-asdd">Top produits (réservations)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Produit</th><th>Vendeur</th><th>Résa.</th></tr></thead>
+          <tbody>
+          {% for p in top_produits %}
+            <tr><td>{{ p.nom }}</td><td>{{ p.vendeur }}</td><td>{{ p.nb_reservations }}</td></tr>
+          {% else %}
+            <tr><td colspan="3" class="text-muted text-center py-3">Aucune donnée.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-hover h-100">
+      <div class="card-header card-header-asdd">Top prestataires (factures)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Prestataire</th><th>Objectifs</th></tr></thead>
+          <tbody>
+          {% for p in top_prestataires %}
+            <tr><td>{{ p.nom }}</td><td>{{ p.nb }}</td></tr>
+          {% else %}
+            <tr><td colspan="2" class="text-muted text-center py-3">Aucune donnée.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-hover mb-4">
+  <div class="card-header card-header-asdd">Entonnoir de conversion par type d'objectif (cohorte)</div>
+  <div class="card-body">
+    <p class="text-muted small mb-3">
+      Sur 100 personnes qui créent un objectif, combien s'engagent (au moins un prélèvement réussi)
+      et combien vont jusqu'au bout ? Une lecture plus utile que le volume brut pour arbitrer les priorités produit.
+    </p>
+    <div class="row g-3">
+      {% for type_o, label in [('ecoli_wari', 'ECOLI WARI'), ('achat', 'Achat'), ('facture', 'Facture')] %}
+      {% set e = entonnoir[type_o] %}
+      <div class="col-md-4">
+        <div class="border rounded p-3 h-100">
+          <div class="fw-semibold mb-2">{{ label }} <span class="text-muted small">({{ e.total }} créés)</span></div>
+          <div class="d-flex justify-content-between small mb-1"><span>Créés</span><span>100%</span></div>
+          <div class="progress mb-2" style="height:8px;"><div class="progress-bar" style="width:100%; background:var(--asdd-bleu-nuit);"></div></div>
+          <div class="d-flex justify-content-between small mb-1"><span>Engagés (≥1 prélèvement)</span><span>{{ e.pct_engages }}%</span></div>
+          <div class="progress mb-2" style="height:8px;"><div class="progress-bar" style="width:{{ e.pct_engages }}%; background:var(--asdd-orange);"></div></div>
+          <div class="d-flex justify-content-between small mb-1"><span>Convertis (atteint/payé)</span><span>{{ e.pct_convertis }}%</span></div>
+          <div class="progress mb-2" style="height:8px;"><div class="progress-bar" style="width:{{ e.pct_convertis }}%; background:var(--asdd-vert);"></div></div>
+          <div class="d-flex justify-content-between small text-danger"><span>Abandonnés</span><span>{{ e.pct_abandonnes }}%</span></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card card-hover mb-4">
+  <div class="card-header card-header-asdd">Cohortes d'inscription (par mois)</div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Mois d'inscription</th><th>Inscrits</th><th>Avec objectif converti</th><th>Taux de conversion</th></tr></thead>
+      <tbody>
+      {% for c in cohortes_inscription %}
+        <tr>
+          <td>{{ c.mois }}</td>
+          <td>{{ c.total }}</td>
+          <td>{{ c.convertis }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:8px; max-width:120px;">
+                <div class="progress-bar" style="width:{{ c.pct_convertis }}%; background:var(--asdd-vert);"></div>
+              </div>
+              <span class="small">{{ c.pct_convertis }}%</span>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-muted text-center py-3">Aucune donnée.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="disclaimer-chip m-3 mb-2">Devient significatif avec plusieurs mois d'historique réel — cohorte unique en démonstration.</p>
+  </div>
+</div>
+
+<div class="card card-hover mb-4">
+  <div class="card-header card-header-asdd">Croissance des inscriptions (par semaine)</div>
+  <div class="card-body">
+    <canvas id="chart-croissance" height="80"></canvas>
+    <p class="disclaimer-chip mt-2 mb-0">Historique complet, indépendant du filtre de période ci-dessus.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('chart-types'), {
+  type: 'doughnut',
+  data: {
+    labels: ['ECOLI WARI', 'Achat', 'Facture'],
+    datasets: [{
+      data: [
+        {{ repartition_types.get('ecoli_wari', 0) }},
+        {{ repartition_types.get('achat', 0) }},
+        {{ repartition_types.get('facture', 0) }}
+      ],
+      backgroundColor: ['#0D5C3B', '#F28C28', '#1E3A5F'],
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('chart-operateurs'), {
+  type: 'doughnut',
+  data: {
+    labels: [{% for cle, op in operateurs.items() %}"{{ op.label }}"{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+      data: [{% for cle, op in operateurs.items() %}{{ volume_par_operateur[cle] }}{% if not loop.last %},{% endif %}{% endfor %}],
+      backgroundColor: [{% for cle, op in operateurs.items() %}"{{ op.couleur }}"{% if not loop.last %},{% endif %}{% endfor %}],
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('chart-croissance'), {
+  type: 'line',
+  data: {
+    labels: [{% for semaine, n in semaines_triees %}"{{ semaine }}"{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+      label: 'Nouvelles inscriptions',
+      data: [{% for semaine, n in semaines_triees %}{{ n }}{% if not loop.last %},{% endif %}{% endfor %}],
+      borderColor: '#0D5C3B',
+      backgroundColor: 'rgba(13,92,59,0.1)',
+      fill: true,
+      tension: 0.3,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+  }
+});
+</script>
+{% endblock %}

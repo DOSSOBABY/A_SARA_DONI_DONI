@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Confirmation du paiement{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card card-hover text-center">
+      <div class="card-body p-4">
+        <div class="operateur-pastille-lg mx-auto mb-3" style="background:{{ operateur.couleur }};">
+          <i class="bi bi-phone-fill"></i>
+        </div>
+        <h4>En attente de confirmation {{ operateur.label }}</h4>
+        <div class="spinner-border my-3" style="color:{{ operateur.couleur }};" role="status"></div>
+        <p class="text-muted">{{ operateur.instruction }}</p>
+
+        <div class="alert alert-light border text-start small">
+          <strong>Numéro :</strong> {{ recharge.telephone }}<br>
+          <strong>Montant :</strong> {{ recharge.montant }} FCFA<br>
+          <strong>Référence :</strong> <code>{{ recharge.reference }}</code>
+        </div>
+
+        <hr>
+        <p class="disclaimer-chip mb-3">
+          Démonstration : en production, la confirmation arriverait automatiquement de l'opérateur.
+          Ici, validez manuellement pour simuler la réponse mobile money.
+        </p>
+
+        <form method="POST" action="{{ url_for('parent.recharge_confirmer', recharge_id=recharge.id) }}">
+          <button type="submit" class="btn btn-asdd-vert w-100 mb-2">
+            <i class="bi bi-check-circle-fill me-1"></i>J'ai validé sur mon téléphone
+          </button>
+        </form>
+        <form method="POST" action="{{ url_for('parent.recharge_confirmer', recharge_id=recharge.id) }}">
+          <input type="hidden" name="forcer" value="echec">
+          <button type="submit" class="btn btn-link btn-sm text-muted">
+            Simuler un échec de paiement (démo)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<style>
+.operateur-pastille-lg {
+  width: 70px; height: 70px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 2rem;
+}
+</style>
+{% endblock %}

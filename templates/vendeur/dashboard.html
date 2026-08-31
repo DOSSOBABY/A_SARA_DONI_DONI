@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord Vendeur{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-shop fs-3" style="color:var(--asdd-orange)"></i>
+      <h2 class="mb-0">{{ current_user.nom_commerce }}</h2>
+    </div>
+    <p class="text-muted mb-0">{{ current_user.categorie or "Catégorie non renseignée" }} — {{ current_user.adresse or "" }}</p>
+  </div>
+  <a href="{{ url_for('vendeur.produit_nouveau') }}" class="btn asdd-btn-orange">
+    <i class="bi bi-plus-circle-fill me-1"></i>Ajouter un produit
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card card-hover stat-card"><div class="card-body">
+      <div class="text-muted small"><i class="bi bi-box-seam me-1"></i>Produits au catalogue</div>
+      <div class="fs-3 fw-bold">{{ produits|length }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-hover stat-card"><div class="card-body">
+      <div class="text-muted small"><i class="bi bi-hourglass-split me-1"></i>Réservations en cours</div>
+      <div class="fs-3 fw-bold">{{ objectifs|selectattr("statut","equalto","actif")|list|length }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-hover stat-card"><div class="card-body">
+      <div class="text-muted small"><i class="bi bi-check-circle-fill me-1"></i>Ventes payées</div>
+      <div class="fs-3 fw-bold text-success">{{ ventes_payees|length }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card card-hover mb-4">
+  <div class="card-header card-header-asdd"><i class="bi bi-bar-chart-fill me-2"></i>Collecte par produit</div>
+  <div class="card-body">
+    {% if produits %}
+    <canvas id="chart-produits" height="90"></canvas>
+    {% else %}
+    <p class="text-muted mb-0">Aucun produit au catalogue pour le moment.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card card-hover mb-4">
+  <div class="card-header card-header-asdd"><i class="bi bi-list-ul me-2"></i>Catalogue</div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0 align-middle">
+      <thead><tr><th></th><th>Produit</th><th>Prix</th></tr></thead>
+      <tbody>
+      {% for p in produits %}
+        <tr>
+          <td style="width:60px;">
+            {% if p.image_principale %}
+            <img src="{{ url_for('static', filename=p.image_principale.chemin) }}" class="rounded" style="width:50px;height:50px;object-fit:cover;">
+            {% else %}
+            <div class="rounded bg-light d-flex align-items-center justify-content-center" style="width:50px;height:50px;">
+              <i class="bi bi-image text-muted"></i>
+            </div>
+            {% endif %}
+          </td>
+          <td>{{ p.nom }}</td>
+          <td>{{ p.prix }} FCFA</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="text-muted text-center py-3">Aucun produit enregistré.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-hover">
+  <div class="card-header card-header-asdd"><i class="bi bi-bag-check-fill me-2"></i>Réservations</div>
+  <div class="card-body p-0">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Produit</th><th>Progression</th><th>Statut</th></tr></thead>
+      <tbody>
+      {% for o in objectifs %}
+        <tr>
+          <td>{{ o.produit.nom if o.produit else '-' }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="jauge jauge-sm" style="--pct:{{ o.progression_pct }}">
+                <span class="jauge-val">{{ o.progression_pct }}%</span>
+              </div>
+              <span class="small text-muted">{{ o.montant_actuel }}/{{ o.montant_total }} FCFA</span>
+            </div>
+          </td>
+          <td><span class="badge badge-statut-{{ o.statut }}">{{ o.statut }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="text-muted text-center py-3">Aucune réservation pour le moment.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if produits %}
+<script>
+new Chart(document.getElementById('chart-produits'), {
+  type: 'bar',
+  data: {
+    labels: [{% for p in collecte_par_produit %}"{{ p.nom }}"{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [
+      {
+        label: 'Collecté (FCFA)',
+        data: [{% for p in collecte_par_produit %}{{ p.collecte }}{% if not loop.last %},{% endif %}{% endfor %}],
+        backgroundColor: '#F28C28',
+        borderRadius: 6,
+      },
+      {
+        label: 'Prix (FCFA)',
+        data: [{% for p in collecte_par_produit %}{{ p.prix }}{% if not loop.last %},{% endif %}{% endfor %}],
+        backgroundColor: '#EFE6D6',
+        borderRadius: 6,
+      }
+    ]
+  },
+  options: {
+    plugins: { legend: { position: 'bottom' } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

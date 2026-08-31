@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Agents support{% endblock %}
+{% block content %}
+<h2 class="mb-1"><i class="bi bi-person-badge me-2" style="color:var(--asdd-vert)"></i>Agents support</h2>
+<p class="text-muted mb-4">
+  Rôle distinct de l'admin : un agent n'a accès qu'à la messagerie support (les 3 boîtes),
+  jamais aux finances, à l'analytics ni au journal d'audit — séparation des responsabilités.
+</p>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card card-hover">
+      <div class="card-header card-header-asdd">Créer un agent</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Nom complet</label>
+            <input type="text" class="form-control" name="nom" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Téléphone (identifiant de connexion)</label>
+            <input type="text" class="form-control" name="telephone" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" class="form-control" name="mot_de_passe" required>
+          </div>
+          <button type="submit" class="btn btn-asdd-vert w-100">Créer l'agent</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card card-hover">
+      <div class="card-header card-header-asdd">Agents existants</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle">
+          <thead><tr><th>Nom</th><th>Téléphone</th><th>Statut</th><th></th></tr></thead>
+          <tbody>
+          {% for a in agents %}
+            <tr>
+              <td>{{ a.nom }}</td>
+              <td>{{ a.telephone }}</td>
+              <td>
+                {% if a.actif %}<span class="badge text-bg-success">actif</span>
+                {% else %}<span class="badge text-bg-secondary">désactivé</span>{% endif %}
+              </td>
+              <td>
+                <form method="POST" action="{{ url_for('admin.agent_basculer', agent_id=a.id) }}">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    {{ "Désactiver" if a.actif else "Réactiver" }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="text-muted text-center py-3">Aucun agent créé pour le moment.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

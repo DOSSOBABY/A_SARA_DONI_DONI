@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Mon portefeuille{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div class="d-flex align-items-center gap-2">
+    <i class="bi bi-wallet2 fs-3" style="color:var(--asdd-vert)"></i>
+    <h2 class="mb-0">Mon portefeuille</h2>
+  </div>
+  <a href="{{ url_for('parent.recharge_nouveau') }}" class="btn asdd-btn-orange">
+    <i class="bi bi-plus-circle-fill me-1"></i>Recharger mon compte
+  </a>
+</div>
+
+<div class="card card-hover mb-4" style="background: linear-gradient(135deg, var(--asdd-vert), var(--asdd-bleu-nuit));">
+  <div class="card-body p-4 text-white">
+    <div class="small text-white-50 mb-1">Solde disponible</div>
+    <div class="display-6 fw-bold">{{ "{:,}".format(current_user.solde_portefeuille or 0).replace(",", " ") }} FCFA</div>
+    <div class="small text-white-50 mt-1">Utilisé en priorité lors de vos prélèvements quotidiens d'épargne.</div>
+  </div>
+</div>
+
+<h4 class="mb-3">Historique des rechargements</h4>
+{% if rechargements %}
+<div class="table-responsive">
+  <table class="table bg-white align-middle">
+    <thead><tr><th>Date</th><th>Opérateur</th><th>Numéro</th><th>Montant</th><th>Statut</th><th>Référence</th></tr></thead>
+    <tbody>
+    {% for r in rechargements %}
+      <tr>
+        <td>{{ r.date_creation.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td>
+          <span class="badge" style="background:{{ operateurs[r.operateur].couleur }};">
+            {{ operateurs[r.operateur].label }}
+          </span>
+        </td>
+        <td>{{ r.telephone }}</td>
+        <td>{{ r.montant }} FCFA</td>
+        <td>
+          {% if r.statut == 'succes' %}
+            <span class="badge text-bg-success">succès</span>
+          {% elif r.statut == 'echec' %}
+            <span class="badge text-bg-danger">échec</span>
+          {% else %}
+            <span class="badge text-bg-secondary">en attente</span>
+          {% endif %}
+        </td>
+        <td><code>{{ r.reference }}</code></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">Aucun rechargement pour le moment. Rechargez votre compte via Orange Money, Moov Money ou Wave.</p>
+{% endif %}
+{% endblock %}

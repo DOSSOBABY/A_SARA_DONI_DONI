@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<h2 class="mb-1"><i class="bi bi-headset me-2" style="color:var(--asdd-vert)"></i>{{ titre }}</h2>
+<p class="text-muted mb-4">Une question, un problème ? Écrivez à l'équipe A Sara Doni Doni — nous vous répondons ici.</p>
+
+<div class="card card-hover">
+  <div class="card-body" style="max-height:500px; overflow-y:auto;">
+    {% for m in conv.messages %}
+    <div class="d-flex mb-3 {{ 'justify-content-end' if m.auteur == 'acteur' else 'justify-content-start' }}">
+      <div class="bulle-message {{ 'bulle-admin-recu' if m.auteur == 'admin' else 'bulle-acteur-envoye' }}">
+        {% if m.auteur == 'admin' %}<div class="small fw-semibold mb-1"><i class="bi bi-headset me-1"></i>Équipe A Sara Doni Doni</div>{% endif %}
+        <div>{{ m.contenu }}</div>
+        <div class="bulle-date">{{ m.date_envoi.strftime('%d/%m %H:%M') }}</div>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-muted text-center">Aucun message pour le moment. Posez votre question ci-dessous.</p>
+    {% endfor %}
+  </div>
+  <div class="card-footer bg-white">
+    <form method="POST" class="d-flex gap-2">
+      <input type="text" name="contenu" class="form-control" placeholder="Écrivez votre message..." required autofocus>
+      <button type="submit" class="btn asdd-btn-orange"><i class="bi bi-send-fill"></i></button>
+    </form>
+  </div>
+</div>
+{% endblock %}

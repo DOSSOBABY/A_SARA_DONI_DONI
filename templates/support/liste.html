@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Support — Boîtes de messages{% endblock %}
+{% block content %}
+<h2 class="mb-1"><i class="bi bi-headset me-2" style="color:var(--asdd-vert)"></i>Support</h2>
+<p class="text-muted mb-4">Une boîte distincte par type d'acteur — écoles, vendeurs et parents/clients ne se mélangent pas.</p>
+
+<ul class="nav nav-tabs mb-3">
+  {% for type_acteur, boite in boites.items() %}
+  <li class="nav-item">
+    <a class="nav-link {% if boite_active == type_acteur %}active{% endif %}"
+       href="{{ url_for(endpoint_liste, boite=type_acteur) }}">
+      {{ boite.label }}
+      {% if boite.non_lus %}<span class="badge text-bg-danger ms-1">{{ boite.non_lus }}</span>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% set boite = boites[boite_active] %}
+{% if boite.conversations %}
+<div class="list-group">
+  {% for c in boite.conversations %}
+  <a href="{{ url_for(endpoint_thread, conversation_id=c.id) }}"
+     class="list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+    <div>
+      <div class="fw-semibold">
+        {{ c.nom }}
+        {% if c.non_lus %}<span class="badge text-bg-danger ms-2">{{ c.non_lus }} nouveau(x)</span>{% endif %}
+      </div>
+      {% if c.dernier_message %}
+      <div class="text-muted small">
+        {% if c.dernier_message.auteur == 'admin' %}<i class="bi bi-reply-fill me-1"></i>Équipe : {% endif %}
+        {{ c.dernier_message.contenu[:80] }}{% if c.dernier_message.contenu|length > 80 %}…{% endif %}
+      </div>
+      {% else %}
+      <div class="text-muted small fst-italic">Aucun message pour le moment.</div>
+      {% endif %}
+    </div>
+    <span class="text-muted small text-nowrap ms-2">{{ c.derniere_activite.strftime('%d/%m %H:%M') }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">Aucune conversation dans cette boîte pour le moment.</p>
+{% endif %}
+{% endblock %}

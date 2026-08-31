@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Mon tableau de bord{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2>Bonjour, {{ current_user.nom }}</h2>
+  <div class="btn-group flex-wrap">
+    <a href="{{ url_for('parent.portefeuille') }}" class="btn btn-outline-secondary"><i class="bi bi-wallet2 me-1"></i>Mon portefeuille</a>
+    <a href="{{ url_for('parent.ecoli_wari_nouveau') }}" class="btn btn-asdd-vert"><i class="bi bi-mortarboard-fill me-1"></i>Nouvel objectif ECOLI WARI</a>
+    <a href="{{ url_for('parent.achat_nouveau') }}" class="btn asdd-btn-orange"><i class="bi bi-bag-check-fill me-1"></i>Nouvel achat</a>
+    <a href="{{ url_for('parent.facture_nouveau') }}" class="btn btn-outline-secondary"><i class="bi bi-receipt me-1"></i>Nouvelle facture</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-hover"><div class="card-body">
+      <div class="text-muted small"><i class="bi bi-wallet2 me-1"></i>Solde portefeuille</div>
+      <div class="fs-3 fw-bold" style="color:var(--asdd-bleu-nuit)">{{ "{:,}".format(current_user.solde_portefeuille or 0).replace(",", " ") }} FCFA</div>
+      <a href="{{ url_for('parent.recharge_nouveau') }}" class="small">Recharger →</a>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-hover"><div class="card-body">
+      <div class="text-muted small">Solde total épargné</div>
+      <div class="fs-3 fw-bold text-success">{{ "{:,}".format(solde_total).replace(",", " ") }} FCFA</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-hover"><div class="card-body">
+      <div class="text-muted small">Objectifs en cours</div>
+      <div class="fs-3 fw-bold">{{ objectifs|selectattr("statut","equalto","actif")|list|length }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-hover"><div class="card-body">
+      <div class="text-muted small">Objectifs atteints / payés</div>
+      <div class="fs-3 fw-bold">{{ objectifs|rejectattr("statut","equalto","actif")|list|length }}</div>
+    </div></div>
+  </div>
+</div>
+
+<h4 class="mb-3">Mes objectifs</h4>
+{% if objectifs %}
+<div class="row g-3">
+  {% for o in objectifs %}
+  <div class="col-md-6">
+    <div class="card card-hover">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          {% if o.type == 'achat' and o.produit and o.produit.image_principale %}
+          <img src="{{ url_for('static', filename=o.produit.image_principale.chemin) }}" class="rounded" style="width:64px;height:64px;object-fit:cover;flex-shrink:0;">
+          {% else %}
+          <div class="jauge jauge-sm" style="--pct:{{ o.progression_pct }}">
+            <span class="jauge-val">{{ o.progression_pct }}%</span>
+          </div>
+          {% endif %}
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+              <span class="badge text-bg-light border mb-1">
+                {% if o.type == 'ecoli_wari' %}ECOLI WARI{% elif o.type == 'achat' %}Achat{% else %}Facture{% endif %}
+              </span>
+              <span class="badge badge-statut-{{ o.statut }}">{{ o.statut }}</span>
+            </div>
+            <h5 class="mb-1">
+              {% if o.type == 'ecoli_wari' and o.classe %}{{ o.classe.nom }} — {{ o.ecole.nom }}
+              {% elif o.type == 'achat' and o.produit %}{{ o.produit.nom }}
+              {% elif o.prestataire %}{{ o.prestataire.nom }}
+              {% else %}Objectif{% endif %}
+            </h5>
+            <div class="small text-muted">{{ o.montant_actuel }} / {{ o.montant_total }} FCFA
+              {% if o.type == 'achat' and o.produit %}<span class="ms-1">({{ o.progression_pct }}%)</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        <a href="{{ url_for('parent.objectif_detail', objectif_id=o.id) }}" class="btn btn-sm btn-outline-secondary mt-3">Voir le détail</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">Vous n'avez pas encore d'objectif. Créez-en un pour commencer à épargner.</p>
+{% endif %}
+{% endblock %}

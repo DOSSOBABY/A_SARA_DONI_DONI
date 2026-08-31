@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}A Sara Doni Doni{% endblock %}</title>
+<link href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark asdd-navbar">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('main.accueil') }}">
+      <i class="bi bi-piggy-bank-fill me-1"></i> A Sara Doni Doni
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.vision') }}"><i class="bi bi-compass"></i> Notre vision</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('ussd.ussd') }}"><i class="bi bi-phone"></i> Simulation USSD *144#</a></li>
+        {% if current_user.is_authenticated %}
+          {% if support_nav %}
+          <li class="nav-item">
+            <a class="btn btn-sm btn-outline-light ms-lg-2 position-relative" href="{{ url_for(support_nav.endpoint) }}">
+              <i class="bi bi-headset me-1"></i>Support
+              <span id="badge-support-nav" class="badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle" style="display:{{ 'inline-block' if support_nav.non_lus else 'none' }};">{{ support_nav.non_lus }}</span>
+            </a>
+          </li>
+          {% endif %}
+          {% if mon_espace %}
+          <li class="nav-item">
+            <a class="btn btn-sm btn-outline-light ms-lg-2" href="{{ url_for(mon_espace.endpoint) }}">
+              <i class="bi {{ mon_espace.icon }} me-1"></i>{{ mon_espace.label }}
+            </a>
+          </li>
+          {% endif %}
+          <li class="nav-item"><a class="btn btn-sm asdd-btn-orange ms-lg-2" href="{{ url_for('auth.deconnexion') }}">Déconnexion</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.connexion') }}">Connexion</a></li>
+          <li class="nav-item"><a class="btn btn-sm asdd-btn-orange ms-lg-2" href="{{ url_for('auth.inscription') }}">Inscription</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-3">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category=='danger' else category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+<main class="container py-3 mb-5">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="asdd-footer text-center py-4 mt-auto">
+  <div class="container small text-white-50">
+    A Sara Doni Doni — Maquette de démonstration MVP · Version 1.0 · Non connectée à de vrais fonds ·
+    Confidentiel — usage présentation investisseurs uniquement
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% if current_user.is_authenticated %}
+<script src="{{ url_for('static', filename='js/notifications_push.js') }}"></script>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

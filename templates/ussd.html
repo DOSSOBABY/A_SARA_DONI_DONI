@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Simulation USSD *144#{% endblock %}
+{% block content %}
+<h2 class="mb-3 text-center">Simulation du parcours USSD *144#</h2>
+<p class="text-center text-muted mb-4">Reproduction du parcours sans réseau opérateur réel — pour démonstration
+uniquement (cf. cahier des charges §3.5).</p>
+
+<div class="ussd-phone p-3">
+  <div class="ussd-screen" id="ussd-screen">Composez *144# et validez pour commencer.</div>
+  <div class="ussd-keypad mt-3">
+    <div class="input-group mb-2">
+      <input type="text" class="form-control" id="ussd-input" placeholder="Saisir une option">
+      <button class="btn asdd-btn-orange" id="ussd-envoyer">Envoyer</button>
+    </div>
+    <button class="btn btn-outline-light w-100" id="ussd-composer">📞 Composer *144#</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/ussd.js') }}"></script>
+{% endblock %}

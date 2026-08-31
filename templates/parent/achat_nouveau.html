@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Nouvel objectif d'achat{% endblock %}
+{% block content %}
+<h2 class="mb-1"><i class="bi bi-bag-check-fill me-2" style="color:var(--asdd-orange)"></i>Choisissez le produit à épargner</h2>
+<p class="text-muted mb-4">Sélectionnez l'article exact que vous souhaitez financer — vous verrez le récapitulatif complet avant de valider.</p>
+
+<form method="POST" id="form-achat">
+  <input type="hidden" name="produit_id" id="produit_id" required>
+
+  <div class="row g-3 mb-4">
+    {% for p in produits %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card card-hover produit-carte h-100" data-id="{{ p.id }}"
+           data-nom="{{ p.nom }}" data-prix="{{ p.prix }}"
+           data-vendeur="{{ p.vendeur.nom_commerce }}"
+           data-description="{{ p.description or '' }}"
+           data-image="{{ url_for('static', filename=p.image_principale.chemin) if p.image_principale else '' }}"
+           style="cursor:pointer;">
+        {% if p.image_principale %}
+        <img src="{{ url_for('static', filename=p.image_principale.chemin) }}" class="card-img-top" style="height:140px;object-fit:cover;">
+        {% else %}
+        <div class="d-flex align-items-center justify-content-center bg-light" style="height:140px;">
+          <i class="bi bi-image fs-1 text-muted"></i>
+        </div>
+        {% endif %}
+        <div class="card-body p-2">
+          <div class="fw-semibold small">{{ p.nom }}</div>
+          <div class="text-muted" style="font-size:.78rem;">{{ p.vendeur.nom_commerce }}</div>
+          <div class="fw-bold" style="color:var(--asdd-vert)">{{ p.prix }} FCFA</div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-muted">Aucun produit disponible pour le moment.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card card-hover mb-4" id="recap" style="display:none;">
+    <div class="card-header card-header-asdd">Ce que vous envisagez réellement de payer</div>
+    <div class="card-body">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-3">
+          <img id="recap-image" src="" class="img-fluid rounded" style="max-height:120px;object-fit:cover;width:100%;display:none;">
+        </div>
+        <div class="col-md-9">
+          <h4 id="recap-nom" class="mb-1"></h4>
+          <p id="recap-description" class="text-muted small mb-2"></p>
+          <div class="mb-1"><i class="bi bi-shop me-1"></i>Vendu par <strong id="recap-vendeur"></strong></div>
+          <div class="fs-4 fw-bold" style="color:var(--asdd-vert)">
+            <span id="recap-prix"></span> FCFA <span class="fs-6 text-muted fw-normal">à épargner intégralement</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label">Date cible</label>
+        <input type="date" class="form-control" name="date_echeance" required>
+      </div>
+      <button type="submit" class="btn asdd-btn-orange w-100" id="btn-valider" disabled>
+        Sélectionnez un produit ci-dessus
+      </button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.produit-carte').forEach(carte => {
+  carte.addEventListener('click', function () {
+    document.querySelectorAll('.produit-carte').forEach(c => c.classList.remove('border', 'border-3'));
+    this.style.borderColor = 'var(--asdd-orange)';
+    this.classList.add('border', 'border-3');
+    document.querySelectorAll('.produit-carte').forEach(c => { if (c !== this) c.style.borderColor = ''; });
+
+    document.getElementById('produit_id').value = this.dataset.id;
+    document.getElementById('recap-nom').textContent = this.dataset.nom;
+    document.getElementById('recap-prix').textContent = Number(this.dataset.prix).toLocaleString('fr-FR');
+    document.getElementById('recap-vendeur').textContent = this.dataset.vendeur;
+    document.getElementById('recap-description').textContent = this.dataset.description || "Aucune description fournie par le vendeur.";
+    const img = document.getElementById('recap-image');
+    if (this.dataset.image) { img.src = this.dataset.image; img.style.display = 'block'; }
+    else { img.style.display = 'none'; }
+
+    document.getElementById('recap').style.display = 'block';
+    document.getElementById('recap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const btn = document.getElementById('btn-valider');
+    btn.disabled = false;
+    btn.textContent = "Créer l'objectif d'épargne";
+  });
+});
+</script>
+{% endblock %}

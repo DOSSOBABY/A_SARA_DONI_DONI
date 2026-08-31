@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Nouveau produit{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card card-hover">
+      <div class="card-header card-header-asdd"><i class="bi bi-box-seam me-2"></i>Ajouter un produit</div>
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data" id="form-produit">
+          <div class="mb-3">
+            <label class="form-label">Nom du produit</label>
+            <input type="text" class="form-control" name="nom" required placeholder="Ex. Réfrigérateur 220L">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prix (FCFA)</label>
+            <input type="number" min="1" class="form-control" name="prix" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description (optionnel)</label>
+            <textarea class="form-control" name="description" rows="2" placeholder="Caractéristiques, garantie, état..."></textarea>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Photos du produit</label>
+            <input type="file" class="form-control" name="images" id="input-images"
+                   accept="image/png,image/jpeg,image/webp" multiple required>
+            <div class="form-text">
+              Formats acceptés : {{ extensions|join(', ') }} · entre {{ taille_min_ko }} Ko et {{ taille_max_mo }} Mo par image ·
+              jusqu'à {{ nb_images_max }} images.
+            </div>
+            <div id="erreur-images" class="text-danger small mt-1"></div>
+          </div>
+
+          <div class="row g-2 mb-3" id="apercu-images"></div>
+
+          <button type="submit" class="btn asdd-btn-orange w-100">Publier le produit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const TAILLE_MIN = {{ taille_min_ko }} * 1024;
+const TAILLE_MAX = {{ taille_max_mo }} * 1024 * 1024;
+const NB_MAX = {{ nb_images_max }};
+
+const input = document.getElementById('input-images');
+const apercu = document.getElementById('apercu-images');
+const erreurEl = document.getElementById('erreur-images');
+const form = document.getElementById('form-produit');
+
+function formatKo(o) { return o >= 1024*1024 ? (o/1024/1024).toFixed(1) + ' Mo' : Math.round(o/1024) + ' Ko'; }
+
+input.addEventListener('change', function () {
+  apercu.innerHTML = '';
+  erreurEl.textContent = '';
+  const fichiers = Array.from(input.files);
+
+  if (fichiers.length > NB_MAX) {
+    erreurEl.textContent = `Maximum ${NB_MAX} images.`;
+    return;
+  }
+
+  fichiers.forEach(f => {
+    const col = document.createElement('div');
+    col.className = 'col-4 col-md-3';
+    const invalide = f.size < TAILLE_MIN || f.size > TAILLE_MAX;
+    const url = URL.createObjectURL(f);
+    col.innerHTML = `
+      <div class="border rounded p-1 text-center ${invalide ? 'border-danger' : 'border-success'}">
+        <img src="${url}" class="img-fluid rounded mb-1" style="height:70px;object-fit:cover;width:100%;">
+        <div class="small ${invalide ? 'text-danger' : 'text-muted'}">${formatKo(f.size)}</div>
+      </div>`;
+    apercu.appendChild(col);
+    if (invalide) {
+      erreurEl.textContent = `« ${f.name} » ne respecte pas la taille autorisée (${formatKo(TAILLE_MIN)} – ${formatKo(TAILLE_MAX)}).`;
+    }
+  });
+});
+
+form.addEventListener('submit', function (e) {
+  const fichiers = Array.from(input.files);
+  if (fichiers.length === 0) {
+    e.preventDefault();
+    erreurEl.textContent = 'Sélectionnez au moins une image.';
+    return;
+  }
+  const invalide = fichiers.some(f => f.size < TAILLE_MIN || f.size > TAILLE_MAX);
+  if (invalide || fichiers.length > NB_MAX) {
+    e.preventDefault();
+  }
+});
+</script>
+{% endblock %}

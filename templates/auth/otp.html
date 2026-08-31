@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Mot de passe oublié{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card card-hover">
+      <div class="card-header card-header-asdd">Réinitialisation du mot de passe</div>
+      <div class="card-body">
+        <p>Un code OTP à 4 chiffres simulé sera envoyé par SMS (démonstration MVP — aucun SMS réel).</p>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Téléphone</label>
+            <input type="text" class="form-control" name="telephone" required>
+          </div>
+          <button type="submit" class="btn btn-asdd-vert w-100">Recevoir le code</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,315 @@
+:root {
+  --asdd-vert: #0D5C3B;
+  --asdd-vert-clair: #14875C;
+  --asdd-orange: #F28C28;
+  --asdd-orange-clair: #FFA94D;
+  --asdd-bleu-nuit: #1E3A5F;
+  --asdd-fond: #F9F9F9;
+  --asdd-encre: #16231D;
+  --asdd-sable: #EFE6D6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  font-size: 15px;
+  background-color: var(--asdd-fond);
+  color: var(--asdd-encre);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+h1, h2, h3, h4, h5, .navbar-brand, .fw-brand {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--asdd-vert); }
+
+::selection { background: var(--asdd-orange); color: #fff; }
+
+/* ---------- Navigation ---------- */
+.asdd-navbar {
+  background-color: var(--asdd-vert);
+  box-shadow: 0 2px 12px rgba(13,92,59,0.18);
+}
+.navbar-brand { display: flex; align-items: center; gap: .4rem; }
+
+.asdd-footer { background-color: var(--asdd-bleu-nuit); }
+
+/* ---------- Boutons ---------- */
+.btn, .form-control, .form-select, .card { border-radius: 10px; }
+
+.asdd-btn-orange, .btn-asdd {
+  background-color: var(--asdd-orange);
+  border-color: var(--asdd-orange);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+  box-shadow: 0 4px 14px rgba(242,140,40,0.35);
+}
+.asdd-btn-orange:hover, .btn-asdd:hover {
+  background-color: #d97a1a;
+  border-color: #d97a1a;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(242,140,40,0.45);
+}
+
+.btn-asdd-vert {
+  background-color: var(--asdd-vert);
+  border-color: var(--asdd-vert);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.btn-asdd-vert:hover {
+  background-color: var(--asdd-vert-clair);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(13,92,59,0.3);
+}
+
+.btn-outline-light:hover { transform: translateY(-2px); }
+
+/* ---------- Cartes ---------- */
+.card {
+  border: none;
+  box-shadow: 0 2px 14px rgba(20,30,25,0.06);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(20,30,25,0.10);
+}
+
+.card-header-asdd {
+  background-color: var(--asdd-vert);
+  color: #fff;
+  border-radius: 10px 10px 0 0 !important;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+
+.progress-bar-asdd { background-color: var(--asdd-orange); }
+
+.badge-statut-actif { background-color: var(--asdd-bleu-nuit); }
+.badge-statut-atteint { background-color: #6f42c1; }
+.badge-statut-paye { background-color: var(--asdd-vert); }
+.badge-statut-abandonne { background-color: #6c757d; }
+.badge-statut-alerte { background-color: #dc3545; }
+
+/* ---------- Hero ---------- */
+.hero-asdd {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--asdd-vert) 0%, var(--asdd-bleu-nuit) 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 4rem 2.5rem;
+}
+.hero-asdd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(45deg, rgba(242,140,40,0.10) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(242,140,40,0.10) 25%, transparent 25%);
+  background-size: 46px 46px;
+  opacity: .5;
+  pointer-events: none;
+}
+.hero-asdd .hero-inner { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: .3rem .8rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.hero-stat { text-align: center; }
+.hero-stat .val {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.9rem;
+  color: #fff;
+}
+.hero-stat .lbl { font-size: .78rem; color: rgba(255,255,255,0.75); }
+
+/* ---------- Motif signature — inspiré des textiles bogolan ---------- */
+.motif-divider {
+  height: 14px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--asdd-orange) 0px, var(--asdd-orange) 2px,
+    transparent 2px, transparent 14px
+  ),
+  repeating-linear-gradient(
+    -135deg,
+    var(--asdd-vert) 0px, var(--asdd-vert) 2px,
+    transparent 2px, transparent 14px
+  );
+  background-blend-mode: multiply;
+  opacity: .55;
+  border-radius: 999px;
+  margin: 3rem 0;
+}
+
+/* ---------- Jauge d'épargne circulaire (signature produit) ---------- */
+.jauge {
+  --pct: 0;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(var(--asdd-orange) calc(var(--pct) * 1%), #e9e4da 0);
+  position: relative;
+  flex-shrink: 0;
+}
+.jauge::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: #fff;
+}
+.jauge .jauge-val {
+  position: relative;
+  z-index: 1;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--asdd-vert);
+}
+.jauge.jauge-sm { width: 64px; height: 64px; }
+.jauge.jauge-sm .jauge-val { font-size: .78rem; }
+.jauge.jauge-sm::before { inset: 6px; }
+
+/* ---------- Téléphone témoin (hero) ---------- */
+.phone-mock {
+  max-width: 260px;
+  margin: 0 auto;
+  border: 9px solid var(--asdd-encre);
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+  overflow: hidden;
+}
+.phone-mock .phone-head {
+  background: var(--asdd-vert);
+  color: #fff;
+  padding: .7rem 1rem;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.phone-mock .phone-body { padding: 1rem; }
+.phone-mock .phone-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: .78rem;
+  color: #556;
+  margin-bottom: .35rem;
+}
+
+/* ---------- Compteur animé ---------- */
+.count-up { font-variant-numeric: tabular-nums; }
+
+/* ---------- Étapes "Comment ça marche" ---------- */
+.etape-num {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--asdd-orange);
+  line-height: 1;
+}
+
+/* ---------- Section marché / traction ---------- */
+.stat-card {
+  border-left: 4px solid var(--asdd-orange);
+}
+.disclaimer-chip {
+  font-size: .72rem;
+  color: #8a8578;
+  font-style: italic;
+}
+
+.btn, .form-control, .form-select, .card { border-radius: 10px; }
+
+/* --- Simulateur USSD --- */
+.ussd-phone {
+  max-width: 340px;
+  margin: 0 auto;
+  border: 10px solid #1a1a1a;
+  border-radius: 32px;
+  background: #000;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+.ussd-screen {
+  background: #cfe8cf;
+  color: #0a2e1a;
+  font-family: 'Courier New', monospace;
+  min-height: 320px;
+  padding: 16px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+.ussd-keypad button {
+  width: 100%;
+  margin: 3px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .btn, .asdd-btn-orange, .btn-asdd-vert { transition: none !important; }
+}
+
+/* ---------- Messagerie support ---------- */
+.bulle-message {
+  max-width: 70%;
+  padding: .6rem .9rem;
+  border-radius: 14px;
+  font-size: .92rem;
+}
+.bulle-acteur {
+  background: #EFE6D6;
+  color: var(--asdd-encre);
+  border-bottom-left-radius: 4px;
+}
+.bulle-admin {
+  background: var(--asdd-vert);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.bulle-acteur-envoye {
+  background: var(--asdd-orange);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.bulle-admin-recu {
+  background: #EFE6D6;
+  color: var(--asdd-encre);
+  border-bottom-left-radius: 4px;
+}
+.bulle-date {
+  font-size: .68rem;
+  opacity: .65;
+  margin-top: .2rem;
+  text-align: right;
+}

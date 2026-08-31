@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Recharger mon compte{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <h2 class="mb-1"><i class="bi bi-wallet2 me-2" style="color:var(--asdd-vert)"></i>Recharger mon compte</h2>
+    <p class="text-muted mb-4">Choisissez votre opérateur mobile money, comme pour un dépôt sur vos plateformes habituelles.</p>
+
+    <form method="POST" id="form-recharge">
+      <label class="form-label fw-semibold">1. Choisissez votre opérateur</label>
+      <div class="row g-3 mb-4">
+        {% for cle, op in operateurs.items() %}
+        <div class="col-4">
+          <div class="card card-hover operateur-carte h-100 text-center" data-operateur="{{ cle }}" style="cursor:pointer;">
+            <div class="card-body py-4">
+              <div class="operateur-pastille mx-auto mb-2" style="background:{{ op.couleur }};">
+                <i class="bi bi-phone-fill"></i>
+              </div>
+              <div class="fw-semibold small">{{ op.label }}</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="operateur" id="operateur" required>
+
+      <label class="form-label fw-semibold">2. Montant à recharger (FCFA)</label>
+      <div class="row row-cols-3 g-2 mb-2">
+        {% for montant in [1000, 2500, 5000, 10000, 25000, 50000] %}
+        <div class="col">
+          <button type="button" class="btn btn-outline-secondary w-100 btn-montant" data-montant="{{ montant }}">
+            {{ "{:,}".format(montant).replace(",", " ") }}
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      <input type="number" min="100" class="form-control mb-4" name="montant" id="montant" placeholder="Ou saisissez un montant personnalisé" required>
+
+      <label class="form-label fw-semibold">3. Numéro mobile money</label>
+      <input type="text" class="form-control mb-4" name="telephone" value="{{ telephone }}" required>
+
+      <button type="submit" class="btn asdd-btn-orange w-100" id="btn-valider" disabled>
+        Sélectionnez un opérateur ci-dessus
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<style>
+.operateur-pastille {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 1.2rem;
+}
+.operateur-carte.selectionne { border: 3px solid var(--asdd-orange); }
+.btn-montant.actif { background: var(--asdd-vert); color: #fff; border-color: var(--asdd-vert); }
+</style>
+<script>
+document.querySelectorAll('.operateur-carte').forEach(carte => {
+  carte.addEventListener('click', function () {
+    document.querySelectorAll('.operateur-carte').forEach(c => c.classList.remove('selectionne'));
+    this.classList.add('selectionne');
+    document.getElementById('operateur').value = this.dataset.operateur;
+    verifierFormulaire();
+  });
+});
+
+document.querySelectorAll('.btn-montant').forEach(btn => {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('.btn-montant').forEach(b => b.classList.remove('actif'));
+    this.classList.add('actif');
+    document.getElementById('montant').value = this.dataset.montant;
+    verifierFormulaire();
+  });
+});
+
+document.getElementById('montant').addEventListener('input', () => {
+  document.querySelectorAll('.btn-montant').forEach(b => b.classList.remove('actif'));
+  verifierFormulaire();
+});
+
+function verifierFormulaire() {
+  const btn = document.getElementById('btn-valider');
+  const ok = document.getElementById('operateur').value && document.getElementById('montant').value > 0;
+  btn.disabled = !ok;
+  btn.textContent = ok ? 'Recharger mon compte' : 'Sélectionnez un opérateur ci-dessus';
+}
+</script>
+{% endblock %}

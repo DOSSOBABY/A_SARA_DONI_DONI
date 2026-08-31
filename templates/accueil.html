@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}A Sara Doni Doni — Épargnez petit à petit pour ce qui compte{% endblock %}
+{% block content %}
+
+{% if mon_espace %}
+<div class="alert d-flex justify-content-between align-items-center flex-wrap gap-2" style="background: var(--asdd-sable); border: 1px solid rgba(13,92,59,.15);">
+  <span><i class="bi bi-info-circle-fill me-2" style="color:var(--asdd-vert)"></i>Vous êtes déjà connecté(e).</span>
+  <a href="{{ url_for(mon_espace.endpoint) }}" class="btn btn-sm btn-asdd-vert">
+    <i class="bi {{ mon_espace.icon }} me-1"></i>Retourner à {{ mon_espace.label|lower }}
+  </a>
+</div>
+{% endif %}
+
+<section class="hero-asdd mb-4">
+  <div class="hero-inner row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="hero-eyebrow"><i class="bi bi-broadcast"></i> Fintech malienne · Épargne mobile money</span>
+      <h1 class="display-5 mt-3 mb-3">« Sara doni doni » — payer petit à petit,<br>sans jamais être pris au dépourvu.</h1>
+      <p class="lead mb-4" style="color:rgba(255,255,255,.88)">
+        Un prélèvement quotidien automatique, calculé au FCFA près, pour financer la scolarité,
+        un achat ou une facture — accessible même par USSD, sans smartphone ni connexion stable.
+      </p>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ url_for('auth.inscription') }}" class="btn btn-lg asdd-btn-orange">Créer un compte démo</a>
+        <a href="{{ url_for('ussd.ussd') }}" class="btn btn-lg btn-outline-light">Voir le parcours USSD *144#</a>
+        <a href="{{ url_for('main.vision') }}" class="btn btn-lg btn-outline-light">Notre vision & feuille de route</a>
+      </div>
+      <div class="row row-cols-3 g-2">
+        <div class="col hero-stat">
+          <div class="val"><span class="count-up" data-target="{{ stats.epargnants }}">{{ stats.epargnants }}</span></div>
+          <div class="lbl">Épargnants inscrits (démo)</div>
+        </div>
+        <div class="col hero-stat">
+          <div class="val"><span class="count-up" data-target="{{ stats.volume_epargne }}">{{ "{:,}".format(stats.volume_epargne).replace(",", " ") }}</span> F</div>
+          <div class="lbl">Volume épargné simulé</div>
+        </div>
+        <div class="col hero-stat">
+          <div class="val"><span class="count-up" data-target="{{ stats.transactions_reussies }}">{{ stats.transactions_reussies }}</span></div>
+          <div class="lbl">Prélèvements réussis</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="phone-mock">
+        <div class="phone-head"><i class="bi bi-piggy-bank-fill"></i> A Sara Doni Doni</div>
+        <div class="phone-body">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="jauge" style="--pct:63"><span class="jauge-val">63%</span></div>
+            <div>
+              <div class="fw-semibold">ECOLI WARI — 6ème</div>
+              <div class="text-muted small">157 500 / 250 000 FCFA</div>
+            </div>
+          </div>
+          <div class="phone-row"><span>Échéance</span><span>28 sept. 2026</span></div>
+          <div class="phone-row"><span>Prélèvement du jour</span><span>2 850 FCFA</span></div>
+          <div class="phone-row"><span>Statut</span><span class="text-success fw-semibold">Actif</span></div>
+          <button class="btn btn-asdd-vert btn-sm w-100 mt-2" disabled>Prélever aujourd'hui</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="motif-divider"></div>
+
+<section class="mb-5">
+  <div class="text-center mb-4">
+    <h2>Trois produits, un seul mécanisme</h2>
+    <p class="text-muted">Le même moteur d'épargne automatisée s'adapte à trois usages du quotidien malien.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100 card-hover">
+        <div class="card-header card-header-asdd"><i class="bi bi-mortarboard-fill me-2"></i>ECOLI WARI</div>
+        <div class="card-body">
+          <p>École et classe sélectionnées → frais annuels connus → montant quotidien calculé
+          automatiquement pour être prêt à la rentrée.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 card-hover">
+        <div class="card-header card-header-asdd"><i class="bi bi-bag-check-fill me-2"></i>Achats progressifs</div>
+        <div class="card-body">
+          <p>Un produit chez un vendeur partenaire, réservé et payé progressivement jusqu'à 100% —
+          zéro crédit, zéro intérêt.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 card-hover">
+        <div class="card-header card-header-asdd"><i class="bi bi-receipt me-2"></i>Factures</div>
+        <div class="card-body">
+          <p>Électricité, eau, internet : le montant estimé est constitué à l'avance pour éviter
+          les coupures et les mauvaises surprises.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="text-center mb-4">
+    <h2>Comment ça marche</h2>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-3">
+      <div class="etape-num">01</div>
+      <h5>Choisir un objectif</h5>
+      <p class="text-muted small">École, produit ou facture — le montant cible est fixé automatiquement.</p>
+    </div>
+    <div class="col-md-3">
+      <div class="etape-num">02</div>
+      <h5>Épargner chaque jour</h5>
+      <p class="text-muted small">Un petit prélèvement mobile money quotidien, calculé pour tenir l'échéance.</p>
+    </div>
+    <div class="col-md-3">
+      <div class="etape-num">03</div>
+      <h5>Suivre sa progression</h5>
+      <p class="text-muted small">Web, mobile ou simple menu USSD *144# — même sans smartphone.</p>
+    </div>
+    <div class="col-md-3">
+      <div class="etape-num">04</div>
+      <h5>Fonds libérés</h5>
+      <p class="text-muted small">À 100%, paiement direct à l'école ou au vendeur — plus besoin d'y penser.</p>
+    </div>
+  </div>
+</section>
+
+<div class="motif-divider"></div>
+
+<section class="mb-5">
+  <div class="text-center mb-4">
+    <h2>Pourquoi maintenant</h2>
+    <p class="text-muted">Chiffres illustratifs pour la démonstration — à valider avec des données de marché sourcées avant tout usage en levée de fonds.</p>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-3">
+      <div class="card h-100 stat-card"><div class="card-body">
+        <div class="fs-3 fw-bold text-success">80%+</div>
+        <div class="small text-muted">Population malienne équipée en mobile money ou en passe d'y accéder</div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card h-100 stat-card"><div class="card-body">
+        <div class="fs-3 fw-bold" style="color:var(--asdd-bleu-nuit)">3 usages</div>
+        <div class="small text-muted">Scolarité, biens de consommation, factures — dépenses récurrentes et prévisibles</div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card h-100 stat-card"><div class="card-body">
+        <div class="fs-3 fw-bold" style="color:var(--asdd-orange)">*144#</div>
+        <div class="small text-muted">Accessible sans smartphone ni connexion internet stable</div>
+      </div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="card h-100 stat-card"><div class="card-body">
+        <div class="fs-3 fw-bold">0% intérêt</div>
+        <div class="small text-muted">Épargne, pas de crédit — modèle économique sur commission vendeur/école</div>
+      </div></div>
+    </div>
+  </div>
+  <p class="disclaimer-chip text-center mt-3 mb-0">
+    Cadre BCEAO / UEMOA, KYC-AML et compte de cantonnement bancaire à valider juridiquement avant lancement commercial.
+  </p>
+</section>
+
+<div class="card border-0" style="background: var(--asdd-sable);">
+  <div class="card-body p-4 text-center">
+    <strong>Accès aux espaces professionnels de la démo :</strong>
+    <a href="{{ url_for('auth.connexion') }}">École</a> ·
+    <a href="{{ url_for('auth.connexion') }}">Vendeur</a> ·
+    <a href="{{ url_for('auth.connexion') }}">Administrateur</a>
+  </div>
+</div>
+{% endblock %}
